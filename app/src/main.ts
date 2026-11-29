@@ -3147,7 +3147,7 @@ const commands: Command[] = [
 ];
 translateDocument();
 viewsEl.dataset.dropLabel = tr("ドロップして開く");
-mountUpdateButton(document.querySelector("#titlebar .wc")!);
+mountUpdateButton(document.querySelector("#titlebar .wc")!, () => showSettings("about"));
 register(commands);
 let policyAiDisabled = false;
 let policyMessage = "";

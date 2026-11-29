@@ -719,6 +719,11 @@ const en: Record<string, string> = {
   変更するとウィンドウを開き直す: "Reopens the window",
   "空欄なら {0}": "Blank: {0}",
   切り取り: "Cut",
+  "確認中…": "Checking…",
+  "{0} があります": "{0} is available",
+  更新して再起動: "Update and restart",
+  "ダウンロード中…": "Downloading…",
+  "再起動しています…": "Restarting…",
 };
 
 export default en;

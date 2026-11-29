@@ -25,7 +25,7 @@ import { COLORS, INK_COLORS } from "./annots";
 import { appExe, detectEditors } from "./tex";
 import { voices } from "./readAloud";
 import { aiStatus, setApiKey } from "./ai";
-import { checkForUpdate } from "./updates";
+import { updatePanel } from "./updates";
 
 export interface DialogHooks {
   // shows theme / reading of s on the window (preview, or undo on cancel)
@@ -628,11 +628,7 @@ export function openSettings(hooks: DialogHooks, start: Section = "view") {
           "",
           toggle(draft.updates.auto, (x) => (draft.updates.auto = x)),
         ),
-        row(
-          tr("更新"),
-          "",
-          button(tr("今すぐ確認"), "plain", () => checkForUpdate(false)),
-        ),
+        row(tr("更新"), "", updatePanel()),
         row(
           tr("詳細設定"),
           "",

@@ -93,7 +93,7 @@ jobs:
         working-directory: app
         run: bun scripts/release-manifest.ts
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: SugotraPDF-windows-x64
           path: |
@@ -110,7 +110,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           name: SugotraPDF-windows-x64
           path: dist

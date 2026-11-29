@@ -27,5 +27,6 @@ const files = [
 ];
 await $`git add ${files}`;
 await $`git commit -m ${`Release v${version}`}`;
-await $`git tag v${version}`;
+// annotated: git push --follow-tags only pushes annotated tags
+await $`git tag -a v${version} -m ${`v${version}`}`;
 console.log(`v${version} committed and tagged; release with: git push --follow-tags`);
