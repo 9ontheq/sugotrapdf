@@ -57,12 +57,19 @@ The installer build signs the update package with `~/.tauri/sugotrapdf.key`
 (keep it out of the repo; the public key is in `tauri.conf.json`). Losing the
 key means installed copies can no longer update.
 
-1. Bump `version` in `src-tauri/tauri.conf.json` (and `Cargo.toml`).
-2. `~/.local/bin/app-win-installer`
-3. `cd app && bun scripts/release-manifest.ts "notes"` → `bundle/nsis/latest.json`
-4. Create release `v<version>` with `SugotraPDF_<version>_x64-setup.exe`, its
-   `.sig` and `latest.json`. The app checks
-   `releases/latest/download/latest.json` once a day.
+CI does the release (`.github/workflows/app.yml`; the key is the repo secret
+`TAURI_SIGNING_PRIVATE_KEY`):
+
+1. `cd app && npm version patch` (or `minor` / `major`). This bumps
+   `package.json`, `tauri.conf.json`, `Cargo.toml` and `Cargo.lock`
+   (`scripts/sync-version.ts`), commits and tags `v<version>`.
+2. `git push --follow-tags`. The tag builds the installer and publishes the
+   GitHub release with the installer, its `.sig` and `latest.json`. The app
+   checks `releases/latest/download/latest.json` once a day.
+
+By hand instead: `~/.local/bin/app-win-installer`, then
+`cd app && bun scripts/release-manifest.ts "notes"`, and upload the three files
+to a release tagged `v<version>`.
 
 macOS linking is not wired up yet (`app/src-tauri/build.rs` panics there).
 
