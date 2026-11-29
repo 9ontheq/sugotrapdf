@@ -103,6 +103,11 @@ body.no-doc #app {
   color: var(--ink-muted);
 }
 
+/* clicks fall through to the drag region */
+.appicon img {
+  pointer-events: none;
+}
+
 #tabs {
   display: flex;
   gap: 2px;
@@ -2052,6 +2057,18 @@ kbd {
 .about-note {
   color: var(--ink-muted);
   margin: var(--space-2) 0 var(--space-4);
+}
+
+.about-license {
+  margin-top: var(--space-6);
+  font: var(--text-caption);
+  color: var(--ink-muted);
+}
+
+.about-links {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 /* unsaved annotations: a dot where the close button is, until hovered */

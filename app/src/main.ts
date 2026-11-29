@@ -82,6 +82,7 @@ import { closeMenu, menuOpen, showMenu, MenuEntry } from "./menu";
 import { toast } from "./toast";
 import { showTranslation } from "./translate";
 import { installContextMenus } from "./contextMenus";
+import appIconUrl from "../src-tauri/icons/64x64.png";
 import {
   annotMenu,
   annotState,
@@ -3277,7 +3278,14 @@ const newTabKey = displayKey(getCommand("file.newTab"));
 if (newTabKey) $("new-tab").title = `${tr("新しいタブ")} (${newTabKey})`;
 $("new-tab").addEventListener("click", newTab);
 $("palette-icon").append(icon("search"));
-document.querySelector(".appicon")!.append(icon("document"));
+{
+  // the app's own icon, as a native title bar shows it
+  const img = new Image(16, 16);
+  img.src = appIconUrl;
+  img.alt = "";
+  img.draggable = false;
+  document.querySelector(".appicon")!.append(img);
+}
 
 // right-click: the page's own menus, never the WebView's
 installContextMenus();

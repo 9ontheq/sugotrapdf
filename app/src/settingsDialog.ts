@@ -16,7 +16,7 @@
 import { lang, tr } from "./i18n";
 import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { openPath, revealItemInDir } from "@tauri-apps/plugin-opener";
+import { openPath, openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
 
 import { allCommands, commandForKey, defaultKeysOf, keyString, keyText } from "./commands";
 import { LayoutChoice, Reading, saveSettings, Settings, settings, Theme, ZoomChoice } from "./settings";
@@ -595,9 +595,23 @@ export function openSettings(hooks: DialogHooks, start: Section = "view") {
       const v = document.createElement("p");
       v.className = "about-version";
       v.textContent = `SugotraPDF ${p.version}`;
-      const lic = document.createElement("p");
-      lic.className = "about-note";
-      lic.textContent = "License: GPLv3 (MuPDF: AGPLv3)";
+      // the GPL's "Appropriate Legal Notices" (section 5d), in English as
+      // the license itself is
+      const lic = document.createElement("div");
+      lic.className = "about-license";
+      const notice = document.createElement("p");
+      notice.textContent =
+        "Copyright © SugotraPDF contributors and the SumatraPDF authors. " +
+        "This program comes with ABSOLUTELY NO WARRANTY. It is free software: you can " +
+        "redistribute it and/or modify it under the terms of the GNU General Public License " +
+        "version 3 (MuPDF: GNU Affero General Public License version 3).";
+      const links = document.createElement("div");
+      links.className = "about-links";
+      links.append(
+        button("License", "small", () => openUrl("https://www.gnu.org/licenses/gpl-3.0.html").catch(() => {})),
+        button("Source code", "small", () => openUrl("https://github.com/9ontheq/sugotrapdf").catch(() => {})),
+      );
+      lic.append(notice, links);
       const policyEl = hooks.policyMessage
         ? (() => {
             const m = document.createElement("p");
@@ -608,7 +622,6 @@ export function openSettings(hooks: DialogHooks, start: Section = "view") {
         : null;
       box.replaceChildren(
         v,
-        lic,
         ...(policyEl ? [policyEl] : []),
         row(
           tr("更新を自動で確認"),
@@ -650,6 +663,7 @@ export function openSettings(hooks: DialogHooks, start: Section = "view") {
           "",
           button(tr("フォルダを開く"), "plain", () => p.log && revealItemInDir(p.log).catch(() => {})),
         ),
+        lic,
       );
     });
     return [box];
