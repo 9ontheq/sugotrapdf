@@ -7,8 +7,9 @@ assignees: ''
 
 ---
 
-**SumatraPDF version**
-- Version [e.g. 3.5.2, pre-release]
+**SugotraPDF version**
+- Version [e.g. 0.1.0] (Settings → About)
+- Windows version [e.g. Windows 11 24H2]
 
 **Describe the bug**
 A clear and concise description of what the bug is.

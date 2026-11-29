@@ -269,17 +269,21 @@ int pdfclean_main(int argc, char **argv)
 
 	infile = argv[fz_optind++];
 
-	if (argc - fz_optind > 0 &&
-		(strstr(argv[fz_optind], ".pdf") || strstr(argv[fz_optind], ".PDF")))
+	if (argc - fz_optind > 0)
 	{
-		outfile = fz_optpath(argv[fz_optind++]);
+		const char *cand = argv[fz_optind];
+		size_t n = strlen(cand);
+		int is_pdf = strstr(cand, ".pdf") || strstr(cand, ".PDF") ||
+			(n >= 4 && fz_strcasecmp(cand + n - 4, ".pdf") == 0);
+		if (is_pdf)
+			outfile = fz_optpath(argv[fz_optind++]);
 	}
 
 	ctx = fz_new_context(NULL, NULL, FZ_STORE_UNLIMITED);
 	if (!ctx)
 	{
 		fprintf(stderr, "cannot initialise context\n");
-		exit(1);
+		return 1;
 	}
 
 	if (opts.write.do_compress > 1)

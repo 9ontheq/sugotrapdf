@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "resources": {
+      "../../out/win/rel-clang/PdfPreview.dll": "PdfPreview.dll",
+      "../../out/win/rel-clang/PdfFilter.dll": "PdfFilter.dll"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
+    "createUpdaterArtifacts": true
+  }
+}

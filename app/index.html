@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SugotraPDF</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- title bar: tabs, drag area, window controls (40px, bg-chrome) -->
+      <header id="titlebar">
+        <div class="appicon" data-tauri-drag-region></div>
+        <nav id="tabs" role="tablist"></nav>
+        <button id="new-tab" class="newtab" aria-label="新しいタブ" title="新しいタブ"></button>
+        <div class="drag" data-tauri-drag-region></div>
+        <div class="wc">
+          <button id="wc-min" aria-label="最小化" title="最小化"></button>
+          <button id="wc-max" aria-label="最大化" title="最大化"></button>
+          <button id="wc-close" class="close" aria-label="閉じる" title="閉じる"></button>
+        </div>
+      </header>
+
+      <!-- toolbar: icon buttons, groups split by gaps (44px, bg-raised) -->
+      <div id="toolbar" role="toolbar">
+        <button class="tb" data-cmd="view.sidebar"></button>
+        <span class="gap"></span>
+        <button class="tb" data-cmd="nav.back"></button>
+        <button class="tb" data-cmd="nav.forward"></button>
+        <span class="gap"></span>
+        <div class="pg">
+          <input id="page-input" class="field numeric" type="text" inputmode="numeric" aria-label="現在のページ番号" />
+          <span id="page-total" class="numeric"></span>
+        </div>
+        <span class="gap"></span>
+        <button class="tb" data-cmd="zoom.out"></button>
+        <button id="zoom-label" class="zoom numeric" title="ズーム率を指定"></button>
+        <button class="tb" data-cmd="zoom.in"></button>
+        <span class="gap"></span>
+        <button class="tb" data-cmd="zoom.fitWidth"></button>
+        <button class="tb" data-cmd="zoom.fitPage"></button>
+        <span class="gap"></span>
+        <button class="tb" data-cmd="view.rotateLeft"></button>
+        <button class="tb" data-cmd="view.rotateRight"></button>
+        <span class="gap"></span>
+        <button class="tb" data-cmd="annot.bar"></button>
+        <button class="tb" data-cmd="file.print"></button>
+        <button id="sig-badge" class="sig-badge" hidden></button>
+        <span class="grow"></span>
+        <label id="search" class="field search">
+          <input type="text" placeholder="検索" aria-label="文書内を検索" />
+        </label>
+        <button id="more" class="tb" title="その他" aria-label="その他"></button>
+      </div>
+
+      <main id="main">
+        <aside id="sidebar">
+          <div id="side-inner"></div>
+          <div class="resizer" id="sidebar-resizer"></div>
+        </aside>
+        <div id="side-peek" aria-hidden="true"></div>
+        <section id="views"></section>
+      </main>
+    </div>
+
+    <div id="palette" hidden>
+      <div class="pal" role="dialog" aria-label="コマンドパレット">
+        <div class="q">
+          <span id="palette-icon"></span>
+          <input id="palette-input" type="text" placeholder="コマンド、文書、ページ番号" autocomplete="off" />
+        </div>
+        <div id="palette-list" class="list" role="listbox"></div>
+      </div>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -329,15 +329,44 @@ static int cmpLineRecords(const void* a, const void* b) {
     return (int)((PdfsyncLine*)a)->record - (int)((PdfsyncLine*)b)->record;
 }
 
+// Reject source names with control characters, editor macro/shell metacharacters,
+// or UNC/SMB prefixes that could leak NTLMv2 credentials or inject commands.
+static bool IsUncLikePath(Str s) {
+    if (len(s) < 2) {
+        return false;
+    }
+    return (s.s[0] == '\\' && s.s[1] == '\\') || (s.s[0] == '/' && s.s[1] == '/');
+}
+
+static bool IsSafeSyncSourceName(Str s) {
+    if (len(s) == 0 || IsUncLikePath(s)) {
+        return false;
+    }
+    for (int i = 0; i < len(s); i++) {
+        u8 c = (u8)s.s[i];
+        if (c < 0x20 || c == 0x7f) {
+            return false;
+        }
+        if (c == '"' || c == '\'' || c == '<' || c == '>' || c == '|' || c == '[' || c == ']' || c == ';' ||
+            c == '`' || c == '$' || c == '%') {
+            return false;
+        }
+    }
+    return true;
+}
+
 // If `srcfilepath` doesn't exist on disk, checks whether it's been moved to sit
 // next to the PDF document (which happens if all files are moved together)
 static void TryRecoverMovedSourceFile(Str& srcfilepath, Str pdfPath) {
+    if (IsUncLikePath(srcfilepath)) {
+        return;
+    }
     if (file::Exists(srcfilepath)) {
         return;
     }
     TempStr altsrcpath = path::GetDirTemp(pdfPath);
     altsrcpath = path::JoinTemp(altsrcpath, path::GetBaseNameTemp(srcfilepath));
-    if (!str::Eq(altsrcpath, srcfilepath) && file::Exists(altsrcpath)) {
+    if (!IsUncLikePath(altsrcpath) && !str::Eq(altsrcpath, srcfilepath) && file::Exists(altsrcpath)) {
         str::ReplaceWithCopy(&srcfilepath, altsrcpath);
     }
 }
@@ -400,7 +429,12 @@ int Pdfsync::DocToSource(int pageNo, Point pt, Str& filename, int* line, int* co
     }
 
     Str path = srcfiles[found->file];
-    str::ReplaceWithCopy(&filename, path::NormalizeTemp(path));
+    TempStr norm = path::NormalizeTemp(path);
+    if (!IsSafeSyncSourceName(norm)) {
+        logf("Pdfsync::DocToSource: rejecting unsafe source path: '%s'\n", norm);
+        return PDFSYNCERR_UNKNOWN_SOURCEFILE;
+    }
+    str::ReplaceWithCopy(&filename, norm);
     TryRecoverMovedSourceFile(filename, pdfPath);
 
     *line = (int)found->line;
@@ -704,6 +738,10 @@ static bool IsUnixSourcePath(Str syncFilePath, Str resolvedSrcPath) {
     if (len(syncFilePath) == 0 || len(resolvedSrcPath) == 0) {
         return false;
     }
+#if !OS_WIN
+    // on Linux and macOS every path is one
+    return true;
+#endif
 
     if (path::IsWslUnc(syncFilePath) && !path::IsWslUnc(resolvedSrcPath)) {
         return true;
@@ -740,10 +778,10 @@ int SyncTex::DocToSource(int pageNo, Point pt, Str& filename, int* line, int* co
         return PDFSYNCERR_UNKNOWN_SOURCEFILE;
     }
 
-    // Reject source names that can inject editor arguments (GHSA-jf4v-rw66-j4w2).
+    // Reject source names that can inject editor arguments or probe UNC/SMB shares.
     // SyncTeX uses legitimate asterisks to encode spaces.
-    if (str::ContainsCharAny(name, StrL("\"<>|\r\n\t"))) {
-        logf("SyncTex::DocToSource: rejecting source name with an illegal char: '%s'\n", name);
+    if (!IsSafeSyncSourceName(name)) {
+        logf("SyncTex::DocToSource: rejecting source name with an illegal char or UNC prefix: '%s'\n", name);
         return PDFSYNCERR_UNKNOWN_SOURCEFILE;
     }
 

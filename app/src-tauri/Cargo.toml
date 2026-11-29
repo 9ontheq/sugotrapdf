@@ -1,0 +1,84 @@
+[package]
+name = "sugotrapdf"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "PDF and ebook reader"
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = [] }
+tauri-plugin-dialog = "2.8"
+tauri-plugin-opener = "2.7"
+tauri-plugin-window-state = "2.5"
+# updates from GitHub Releases (signed), and relaunching after one
+tauri-plugin-updater = "2.14"
+tauri-plugin-process = "2.4"
+# keys that work while another app is in front (the screen snip)
+tauri-plugin-global-shortcut = "2.4"
+# a second launch (an editor's forward search, a double-clicked file) hands
+# its arguments to the running window
+tauri-plugin-single-instance = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# bundled: SQLite compiled in, the same on every platform
+rusqlite = { version = "0.37", features = ["bundled"] }
+tokio = { version = "1", features = ["sync", "time"] }
+# 削除 goes to the recycle bin / trash, not gone for good
+trash = "5.2"
+# HTTP client (rustls, already pulled in by tauri-plugin-updater) for downloads,
+# OCR traineddata and Anthropic API streaming proxy
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "stream", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+futures-util = "0.3"
+url = "2"
+sha2 = "0.10"
+zeroize = "1"
+base64 = "0.23"
+
+[target.'cfg(windows)'.dependencies]
+# screen snips: the image the snipping UI puts on the clipboard, as PNG
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+png = "0.18"
+# DDE server for TeX editors, and the registry to find them
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_Security_Cryptography",
+  "Win32_System_DataExchange",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Controls_Dialogs",
+  "Win32_Graphics_Gdi",
+  "Win32_Storage_Xps",
+  "Win32_System_Com",
+  "Win32_System_Memory",
+  "Win32_System_SystemInformation",
+] }
+winreg = "0.56"
+# the modern print dialog with preview (PrintManager interop, Direct2D);
+# windows-core for its #[implement]
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Graphics_Printing",
+  "Win32_Foundation",
+  "Win32_Graphics_Direct2D",
+  "Win32_Graphics_Direct2D_Common",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Graphics_Imaging",
+  "Win32_Graphics_Printing",
+  "Win32_Storage_Xps",
+  "Win32_Storage_Xps_Printing",
+  "Win32_System_Com",
+  "Win32_System_WinRT",
+  "Win32_System_WinRT_Printing",
+] }
+
+[profile.release]
+lto = "thin"

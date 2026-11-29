@@ -99,7 +99,7 @@ export function outDir(plat: Platform, f: BuildFlags): string {
 // on wasm an app is a page and a console tool is a node script; em++ picks
 // what it emits from the extension
 export function exeName(plat: Platform, name: string, kind: TargetKind): string {
-  if (plat === "win") return `${name}.exe`;
+  if (plat === "win") return kind === "dll" ? `${name}.dll` : `${name}.exe`;
   if (plat === "wasm") return kind === "app" ? `${name}.html` : `${name}.js`;
   return name;
 }
@@ -154,7 +154,7 @@ function resolveAsmSources(t: Target, plat: Platform, f: BuildFlags, fail: Fail)
   if (!a) return [];
   if (a.profileOnly && !f.profile) return [];
   if (a.platforms && !a.platforms.includes(plat)) return [];
-  // bin/nasm.exe is the only assembler we ship
+  // bin/nasm.exe is the only assembler we ship; cross builds use the host's
   if (plat !== "win") return [];
   return resolveGlobs(t, a.sources, a.exclude ?? [], plat, fail);
 }
@@ -540,13 +540,15 @@ function usesMsvcDeps(tc: Toolchain, f: BuildFlags): boolean {
   return tc.msvcStyle && !f.clang;
 }
 
-const nasm = join(root, "bin", "nasm.exe");
+// cross builds from Linux / macOS: a native nasm (NASM or PATH)
+const nasm = process.platform === "win32" ? join(root, "bin", "nasm.exe") : (process.env["NASM"] ?? "nasm");
+const pathSep = process.platform === "win32" ? "\\" : "/";
 
 function asmCmd(t: Target, src: string, obj: string): string[] {
   const a = t.asm!;
   const cmd = [nasm, "-f", "win64"];
   for (const d of a.defines ?? []) cmd.push(`-D${d}`);
-  for (const i of a.includes ?? []) cmd.push("-I", `${join(root, i)}\\`);
+  for (const i of a.includes ?? []) cmd.push("-I", `${join(root, i)}${pathSep}`);
   cmd.push("-MD", `${obj}.d`, "-o", obj, src);
   return cmd;
 }
@@ -874,7 +876,8 @@ function linkCmd(
     const usesGpui = (t.deps ?? []).includes("gpui");
     const args = [
       `/OUT:${out}`,
-      t.kind === "app" ? "/SUBSYSTEM:WINDOWS" : "/SUBSYSTEM:CONSOLE",
+      ...(t.kind === "dll" ? ["/DLL"] : []),
+      t.kind === "app" || t.kind === "dll" ? "/SUBSYSTEM:WINDOWS" : "/SUBSYSTEM:CONSOLE",
       // gpui.cpp owns wWinMain and calls GpuiMain
       ...(t.kind === "app" && usesGpui ? ["/ENTRY:wWinMainCRTStartup"] : []),
       // the .rc carries RT_MANIFEST; no linker-generated one next to it

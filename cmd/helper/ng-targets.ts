@@ -8,7 +8,8 @@
 
 import type { Platform } from "./ng-toolchain";
 
-export type TargetKind = "app" | "console" | "staticlib";
+// dll: Windows only (the Explorer preview and search filter COM servers)
+export type TargetKind = "app" | "console" | "staticlib" | "dll";
 
 // A native build targets the host: `-mac` only runs on a mac, `-linux`
 // natively or inside WSL. Third-party libraries with x86 intrinsics or an
@@ -118,41 +119,7 @@ export function forPlatform(t: Target, plat: Platform): Target {
   };
 }
 
-const gpuiWinLibs = [
-  "d2d1.lib",
-  "d3d11.lib",
-  "dxgi.lib",
-  "dwrite.lib",
-  "dwmapi.lib",
-  "dcomp.lib",
-  "psapi.lib",
-  "ole32.lib",
-  "uiautomationcore.lib",
-  "windowscodecs.lib",
-  "user32.lib",
-  "imm32.lib",
-  "gdi32.lib",
-  "gdiplus.lib",
-  "shlwapi.lib",
-  "uxtheme.lib",
-  "comctl32.lib",
-  "oleaut32.lib",
-  "shell32.lib",
-  "winhttp.lib",
-  "advapi32.lib",
-  "pdh.lib",
-  // base/Win.cpp
-  "winspool.lib",
-  "comdlg32.lib",
-  "crypt32.lib",
-  "urlmon.lib",
-  "version.lib",
-  "wintrust.lib",
-  "msimg32.lib",
-];
 
-// the MEMFS directories src/gui/WasmBridge.h names
-const kWasmDocsDir = "/docs";
 
 const noSimd: PlatformExtra = {
   defines: ["WITHOUT_SIMD"],
@@ -374,6 +341,12 @@ const mupdfLinux: PlatformExtra = {
 // the way mupdf's win32 projects do. Not on wasm: no tessdata there and the
 // app has no use for them yet.
 const ocrPlatforms: Platform[] = ["win", "linux", "mac"];
+// what the Explorer DLLs (PdfPreview, PdfFilter) call on Windows
+const DLL_WIN_LIBS = [
+  "advapi32.lib", "comctl32.lib", "comdlg32.lib", "crypt32.lib", "gdi32.lib", "gdiplus.lib", "kernel32.lib",
+  "msimg32.lib", "ole32.lib", "oleaut32.lib", "propsys.lib", "shell32.lib", "shlwapi.lib", "urlmon.lib",
+  "user32.lib", "uuid.lib", "version.lib", "windowscodecs.lib", "winspool.lib", "wintrust.lib",
+];
 const ocrDefines = ["FZ_ENABLE_BARCODE=1", "HAVE_LEPTONICA", "HAVE_TESSERACT", "HAVE_ZXINGCPP"];
 // tesseract picks a SIMD kernel at run time (cpuid); these say which were built
 const tessX86Defines = ["HAVE_AVX", "HAVE_AVX2", "HAVE_SSE4_1", "HAVE_FMA"];
@@ -673,22 +646,6 @@ const archiveWinLibs = [
 export const targets: Target[] = [
   ...ocrTargets,
   {
-    name: "test_embedded",
-    kind: "console",
-    sources: [
-      "src/ng/tools/test_embedded.cpp",
-      "src/ng/EmbeddedResources.cpp",
-      "src/base/LogNoOp.cpp",
-      "src/shared/CrashHandlerNoOp.cpp",
-    ],
-    includes: ["src/ng"],
-    embedded: true,
-    deps: ["base"],
-    winLibs: archiveWinLibs,
-    strict: true,
-    exceptions: true,
-  },
-  {
     name: "MakeLZSA",
     kind: "console",
     sources: [
@@ -705,41 +662,6 @@ export const targets: Target[] = [
     systemDeps: "archive",
     strict: false,
     exceptions: true,
-  },
-  {
-    name: "gpui",
-    kind: "staticlib",
-    sources: ["ext/gpui/gpui.cpp", "ext/gpui/quickjs/quickjs.c"],
-    includes: ["ext/gpui"],
-    // gpui.cpp compiles without exceptions and RTTI; the platform half it
-    // selects comes from GPUI_OS_* which it derives from the compiler macros.
-    // js_*: quickjs and mupdf's mujs export the same four allocator names, so
-    // linking both is a duplicate-symbol error. Nothing outside this target
-    // includes quickjs.h, so renaming them here is contained
-    defines: [
-      "WIN_BACKEND_DIRECT2D=1",
-      "js_malloc=qjs_malloc",
-      "js_free=qjs_free",
-      "js_realloc=qjs_realloc",
-      "js_strdup=qjs_strdup",
-    ],
-    strict: false,
-    exceptions: false,
-    perSource: [
-      { glob: "ext/gpui/gpui.cpp", flags: [], msvcFlags: ["/bigobj"] },
-      {
-        glob: "ext/gpui/quickjs/quickjs.c",
-        flags: ["-std=gnu11", "-D_GNU_SOURCE", "-funsigned-char", "-Wno-implicit-fallthrough"],
-        msvcFlags: [
-          "/std:c11",
-          "/experimental:c11atomics",
-          "/D_CRT_SECURE_NO_WARNINGS",
-          "/D_CRT_NONSTDC_NO_DEPRECATE",
-          "/DWIN32_LEAN_AND_MEAN",
-          "/D_WIN32_WINNT=0x0601",
-        ],
-      },
-    ],
   },
   // ── third-party, group A: mupdf and its dependencies ──────────────────
   // defines and include dirs come from orig premake5.lua (the MSVC build);
@@ -1361,116 +1283,58 @@ export const targets: Target[] = [
     exceptions: true,
   },
   {
-    name: "test_util",
-    kind: "console",
+    // C ABI over the engines (src/core/CoreApi.h) that the Tauri app links
+    name: "sumatra-core",
+    kind: "staticlib",
     sources: [
-      "src/ng/tools/test_util.cpp",
-      "src/ng/tools/AppStubs.cpp",
-      "src/ng/gui/BrowserViewNoOp.cpp",
-      "src/ng/base/tests/*.cpp",
-      "src/ng/tests/*.cpp",
-      "src/ng/TipMarkup.cpp",
-      "src/ng/HexViewCommon.cpp",
-      "src/ng/SumatraPDFWebCommon.cpp",
-      "src/ng/ContentHash.cpp",
-      // ReadAloudHighlight_ut needs the text half of read aloud (step 14c)
-      "src/ng/ReadAloudHighlight.cpp",
-      "src/ng/SumatraLog.cpp",
-      "src/ng/CrashHandlerNoOp.cpp",
-    ],
-    includes: ["src/ng", "ext/mupdf/include", "ext/djvudec"],
-    deps: ["app"],
-    winLibs: [
-      "advapi32.lib",
-      "comctl32.lib",
-      "comdlg32.lib",
-      "crypt32.lib",
-      "gdi32.lib",
-      "gdiplus.lib",
-      "kernel32.lib",
-      "msimg32.lib",
-      "ole32.lib",
-      "oleaut32.lib",
-      "shell32.lib",
-      "shlwapi.lib",
-      "urlmon.lib",
-      "user32.lib",
-      "version.lib",
-      "windowscodecs.lib",
-      "winspool.lib",
-      "wintrust.lib",
-    ],
-    strict: true,
-    exceptions: true,
-  },
-  {
-    // minimal host for SumatraPDF -plugin mode (orig src/tools/plugin-test.cpp)
-    name: "plugin-test",
-    kind: "app",
-    sources: ["src/ng/tools/plugin-test.cpp", "src/ng/tools/ToolLog.cpp"],
-    includes: ["src/ng"],
-    deps: ["base"],
-    platforms: ["win"],
-    winLibs: [
-      "advapi32.lib",
-      "comctl32.lib",
-      "comdlg32.lib",
-      "crypt32.lib",
-      "gdi32.lib",
-      "gdiplus.lib",
-      "kernel32.lib",
-      "msimg32.lib",
-      "ole32.lib",
-      "oleaut32.lib",
-      "shell32.lib",
-      "shlwapi.lib",
-      "urlmon.lib",
-      "user32.lib",
-      "version.lib",
-      "windowscodecs.lib",
-      "winspool.lib",
-      "wintrust.lib",
-    ],
-    strict: true,
-    exceptions: true,
-  },
-  {
-    // smoke test for the mupdf lib: opens a document, prints the page count
-    name: "test_mupdf",
-    kind: "console",
-    sources: ["src/ng/tools/test_mupdf.cpp"],
-    includes: ["ext/mupdf/include"],
-    deps: ["mupdf"],
-    winLibs: [
-      "advapi32.lib",
-      "crypt32.lib",
-      "gdi32.lib",
-      "kernel32.lib",
-      "ole32.lib",
-      "oleaut32.lib",
-      "shell32.lib",
-      "shlwapi.lib",
-      "user32.lib",
-      "windowscodecs.lib",
-    ],
-    strict: true,
-    exceptions: false,
-  },
-  {
-    // loads a document with the engines, prints page count and properties,
-    // renders a page to a PNG
-    name: "test_engines",
-    kind: "console",
-    sources: [
-      "src/ng/tools/test_engines.cpp",
-      "src/ng/tools/TestEnginesCommon.cpp",
+      "src/core/CoreApi.cpp",
+      "src/ng/AnnotationsExport.cpp",
       "src/ng/tools/ToolLog.cpp",
       "src/ng/tools/AppStubs.cpp",
       "src/ng/gui/BrowserViewNoOp.cpp",
       "src/ng/CrashHandlerNoOp.cpp",
     ],
-    includes: ["src/ng", "ext/mupdf/include"],
+    includes: ["src/ng", "src/core", "ext/mupdf/include"],
     deps: ["app"],
+    strict: true,
+    exceptions: true,
+  },
+  {
+    // Explorer's preview pane and thumbnails for PDF, ebooks, comics… (a COM
+    // server; the installer registers it). Orig's PdfPreview.dll, with the
+    // engines linked in instead of imported from libsumatrapdf.dll.
+    name: "PdfPreview",
+    kind: "dll",
+    platforms: ["win"],
+    sources: ["src/previewer/PdfPreview.cpp", "src/previewer/PdfPreviewDll.cpp", "src/RegistryPreview.cpp", "src/ng/SumatraLog.cpp", "src/ng/tools/AppStubs.cpp", "src/ng/gui/BrowserViewNoOp.cpp", "src/ng/CrashHandlerNoOp.cpp"],
+    includes: ["src/ng", "src", "src/previewer", "ext/mupdf/include", "ext/a-libarchive"],
+    defines: ["HAVE_LIBARCHIVE", "LIBARCHIVE_STATIC", "SP_EXPLORER_DLL"],
+    rc: "src/previewer/PdfPreview.rc",
+    deps: ["app"],
+    winLibs: DLL_WIN_LIBS,
+    exceptions: true,
+  },
+  {
+    // Windows Search's text of PDFs (an IFilter COM server)
+    name: "PdfFilter",
+    kind: "dll",
+    platforms: ["win"],
+    sources: ["src/ifilter/PdfFilter.cpp", "src/ifilter/SearchFilterDll.cpp", "src/RegistrySearchFilter.cpp", "src/ng/SumatraLog.cpp", "src/ng/tools/AppStubs.cpp", "src/ng/gui/BrowserViewNoOp.cpp", "src/ng/CrashHandlerNoOp.cpp"],
+    includes: ["src/ng", "src", "src/ifilter", "ext/mupdf/include", "ext/a-libarchive"],
+    defines: ["HAVE_LIBARCHIVE", "LIBARCHIVE_STATIC", "SP_EXPLORER_DLL"],
+    rc: "src/ifilter/PdfFilter.rc",
+    deps: ["app"],
+    winLibs: DLL_WIN_LIBS,
+    exceptions: true,
+  },
+  {
+    // builds sumatra-core with all its deps and checks the C ABI
+    name: "core_smoke",
+    kind: "console",
+    sources: ["src/core/core_smoke.cpp"],
+    includes: ["src/core"],
+    deps: ["sumatra-core"],
+    // same as test_engines: what base/ and the engines call on Windows
     winLibs: [
       "advapi32.lib",
       "comctl32.lib",
@@ -1493,220 +1357,6 @@ export const targets: Target[] = [
     ],
     strict: true,
     exceptions: true,
-  },
-  {
-    name: "SumatraPDF",
-    kind: "app",
-    callcap: true,
-    sources: [
-      "src/ng/SumatraPDF.cpp",
-      "src/ng/SumatraPDFCommon.cpp",
-      "src/ng/MainWindow.cpp",
-      "src/ng/MainWindowCommon.cpp",
-      "src/ng/WindowTab.cpp",
-      "src/ng/Tabs.cpp",
-      "src/ng/TabsCommon.cpp",
-      "src/ng/StripGroups.cpp",
-      "src/ng/StripGroupDialog.cpp",
-      "src/ng/TabGroupsManage.cpp",
-      "src/ng/SessionState.cpp",
-      "src/ng/Menu.cpp",
-      "src/ng/MenuCommon.cpp",
-      "src/ng/ImageReplace.cpp",
-      "src/ng/MenuDefs.cpp",
-      "src/ng/TipMarkup.cpp",
-      "src/ng/Notifications.cpp",
-      "src/ng/NotificationsCommon.cpp",
-      "src/ng/Selection.cpp",
-      "src/ng/SelectionToolbar.cpp",
-      "src/ng/SelectionToolbarCommon.cpp",
-      "src/ng/SelectTextKeyboard.cpp",
-      "src/ng/LinkFollow.cpp",
-      "src/ng/SearchAndDDE.cpp",
-      "src/ng/SearchAndDDECommon.cpp",
-      "src/ng/FindBar.cpp",
-      "src/ng/FindBarCommon.cpp",
-      "src/ng/FindWindow.cpp",
-      "src/ng/Toolbar.cpp",
-      "src/ng/ToolbarCommon.cpp",
-      "src/ng/OverlayScrollbar.cpp",
-      "src/ng/OverlayScrollbarCommon.cpp",
-      "src/ng/ReadingBar.cpp",
-      "src/ng/ReadingAutoScroll.cpp",
-      "src/ng/ReadingAutoScrollCommon.cpp",
-      "src/ng/ReadAloud.cpp",
-      "src/ng/ReadAloud_linux.cpp",
-      "src/ng/ReadAloudSession.cpp",
-      "src/ng/ReadAloud_win.cpp",
-      "src/ng/ReadAloud_mac.mm",
-      "src/ng/ReadAloud_wasm.cpp",
-      "src/ng/ReadAloudHighlight.cpp",
-      "src/ng/SvgIcons.cpp",
-      "src/ng/AnnotEditToolbar.cpp",
-      "src/ng/AnnotEditToolbarCommon.cpp",
-      "src/ng/AnnotFilterToolbar.cpp",
-      "src/ng/AnnotFilterToolbarCommon.cpp",
-      "src/ng/AnnotPlacement.cpp",
-      "src/ng/AnnotPlacementCommon.cpp",
-      "src/ng/AnnotTextPopup.cpp",
-      "src/ng/FilterHighlightDraw.cpp",
-      "src/ng/RefHover.cpp",
-      "src/ng/RefHoverCanvas.cpp",
-      "src/ng/RefHoverPopup.cpp",
-      "src/ng/RefHoverPopupCommon.cpp",
-      "src/ng/RefHoverRender.cpp",
-      "src/ng/RefHoverShow.cpp",
-      "src/ng/FormFields.cpp",
-      "src/ng/FormFieldsCommon.cpp",
-      "src/ng/SavePathDialog.cpp",
-      "src/ng/GoToPageDialog.cpp",
-      "src/ng/SumatraDialogs.cpp",
-      "src/ng/GetPasswordDialog.cpp",
-      "src/ng/CustomZoomDialog.cpp",
-      "src/ng/ChangeScrollbarDialog.cpp",
-      "src/ng/ChangeLanguageDialog.cpp",
-      "src/ng/ChangeThemeDialog.cpp",
-      "src/ng/BrightnessContrastDialog.cpp",
-      "src/ng/BrightnessContrastDialogCommon.cpp",
-      "src/ng/ChangeColorDialog.cpp",
-      "src/ng/ChangeColorDialogCommon.cpp",
-      "src/ng/InverseSearchDialog.cpp",
-      "src/ng/EbookSettingsDialog.cpp",
-      "src/ng/EbookSettingsDialogCommon.cpp",
-      "src/ng/SettingsDialog.cpp",
-      "src/ng/AdvancedSettingsDialog.cpp",
-      "src/ng/PDFScriptDialog.cpp",
-      "src/ng/PDFScriptCommon.cpp",
-      "src/ng/AdvancedSettingsDialogCommon.cpp",
-      "src/ng/PageGridDialog.cpp",
-      "src/ng/PageGridDialogCommon.cpp",
-      "src/ng/MeasurementToolbar.cpp",
-      "src/ng/MeasurementToolbarCommon.cpp",
-      "src/ng/KeyboardHelp.cpp",
-      "src/ng/KeyboardHelpCommon.cpp",
-      "src/ng/SignDocumentDialog.cpp",
-      "src/ng/SignDocumentDialogCommon.cpp",
-      "src/ng/SignatureUI.cpp",
-      "src/ng/SignatureUICommon.cpp",
-      "src/ng/ImageSaveCropResize.cpp",
-      "src/ng/ImageSaveCropResizeCommon.cpp",
-      "src/ng/ImageEditHostSumatra.cpp",
-      "src/ng/Screenshot.cpp",
-      "src/ng/ScreenshotCommon.cpp",
-      "src/ng/PdfTools.cpp",
-      "src/ng/PdfToolsCommon.cpp",
-      "src/ng/Cli.cpp",
-      "src/ng/AnnotationsExport.cpp",
-      "src/ng/SelectionHandlers.cpp",
-      "src/ng/SelectionTranslate.cpp",
-      "src/ng/SelectionTranslateCommon.cpp",
-      "src/ng/GoogleLens.cpp",
-      "src/ng/AIChatCommon.cpp",
-      "src/ng/AIChatAPI.cpp",
-      "src/ng/AIChatPanel.cpp",
-      "src/ng/AIChatPanelCommon.cpp",
-      "src/ng/AIClaudeCode.cpp",
-      "src/ng/AIGrokBuild.cpp",
-      "src/ng/AICodexBuild.cpp",
-      "src/ng/AIAntiGravity.cpp",
-      "src/ng/SimpleBrowserWindow.cpp",
-      "src/ng/TextViewWnd.cpp",
-      "src/ng/gui/DialogWidgets.cpp",
-      "src/ng/DocumentProperties.cpp",
-      "src/ng/DocumentPropertiesCommon.cpp",
-      "src/ng/HexView.cpp",
-      "src/ng/HexViewCommon.cpp",
-      "src/ng/HomePage.cpp",
-      "src/ng/HomePageCommon.cpp",
-      "src/ng/OpenFromUrlCommon.cpp",
-      "src/ng/OpenFromUrlDialog.cpp",
-      "src/ng/SumatraPDFWebCommon.cpp",
-      "src/ng/SumatraPDFWebDialog.cpp",
-      "src/ng/ServerFiles.cpp",
-      "src/ng/ContentHash.cpp",
-      "src/ng/AppHelpersCommon.cpp",
-      "src/ng/AddFavoriteDialog.cpp",
-      "src/ng/Favorites.cpp",
-      "src/ng/FavoritesCommon.cpp",
-      "src/ng/TableOfContents.cpp",
-      "src/ng/TableOfContentsCommon.cpp",
-      "src/ng/gui/AppShell.cpp",
-      "src/ng/gui/GpuiTheme.cpp",
-      "src/ng/gui/DocCanvas.cpp",
-      "src/ng/gui/DocCanvasA11y.cpp",
-      "src/ng/CanvasCommon.cpp",
-      "src/ng/gui/Sidebar.cpp",
-      "src/ng/gui/TabsUI.cpp",
-      "src/ng/gui/TabSwitcher.cpp",
-      "src/ng/CommandPalette.cpp",
-      "src/ng/CommandPaletteCommon.cpp",
-      "src/ng/gui/BrowserView.cpp",
-      "src/ng/BrowserViewCommon.cpp",
-      "src/ng/gui/NavFilesUI.cpp",
-      "src/ng/gui/ToolWindow.cpp",
-      "src/ng/ExternalViewers.cpp",
-      "src/ng/gui/NativeWindow.cpp",
-      "src/ng/gui/NativeWindow_mac.mm",
-      "src/ng/gui/DragDrop.cpp",
-      "src/ng/DropUrlCommon.cpp",
-      "src/ng/WebViewCapture_win.cpp",
-      "src/ng/gui/NativeFileDlg.cpp",
-      "src/ng/OpenFileFilters_win.cpp",
-      "src/ng/gui/NativeCursors.cpp",
-      "src/ng/LaserPointerCursorCommon.cpp",
-      "src/ng/GlobalHotkeys.cpp",
-      "src/ng/GlobalHotkeysCommon_win.cpp",
-      "src/ng/Print.cpp",
-      "src/ng/Print_posix.cpp",
-      "src/ng/PrintWin11.cpp",
-      "src/ng/HangDetector.cpp",
-      "src/ng/ExplorerQuickLook.cpp",
-      "src/ng/UpdateCheck.cpp",
-      "src/ng/UpdateCheckCommon.cpp",
-      "src/ng/UpdateSelf_mac.mm",
-      "src/ng/ReuseInstance_posix.cpp",
-      "src/ng/UpdateTemp.cpp",
-      "src/ng/Installer.cpp",
-      "src/ng/InstallerCommon.cpp",
-      "src/ng/InstallerUtil_win.cpp",
-      "src/ng/Uninstaller.cpp",
-      "src/ng/RegistryInstaller.cpp",
-      "src/ng/StressTesting.cpp",
-      "src/ng/SumatraControl.cpp",
-      "src/ng/SumatraControlCommon.cpp",
-      "src/ng/SumatraTestCommon.cpp",
-      "src/ng/gui/GpuiLog.cpp",
-      "src/ng/SumatraLog.cpp",
-      // ng: what the shell still owes the layers below it (step 9/12/14/17)
-      "src/ng/ShellStubs.cpp",
-      "src/ng/SumatraCrashHandler.cpp",
-      "src/ng/SumatraCrashCommon.cpp",
-      // the app links the real crash handler; the console tools link
-      // src/CrashHandlerNoOp.cpp instead, as orig does
-      "src/ng/base/CrashHandler.cpp",
-      "src/ng/base/CrashHandler_mac.cpp",
-      "src/ng/base/CrashHandler_posix.cpp",
-    ],
-    includes: ["src/ng", "ext/gpui", "ext/mupdf/include", "src"],
-    // the app icon, the document-type icons, the version resource and the
-    // compatibility manifest (Windows only; other platforms ignore it)
-    rc: "src/ng/SumatraPDF.rc",
-    deps: ["gpui", "app"],
-    winLibs: gpuiWinLibs,
-    strict: true,
-    exceptions: true,
-    // baked into the wasm build's MEMFS: a sample document so the page shows
-    // something without a file picker. The fonts used to be preloaded here; they
-    // are linked into the embedded LzSA archive
-    wasmPreload: [
-      { from: "docs/test/zlib.3.pdf", to: kWasmDocsDir },
-      { from: "docs/test/test.epub", to: kWasmDocsDir },
-    ],
-    // orig's desktop screenshot picker. Win32 only; other platforms keep the
-    // page render in src/ng/Screenshot.cpp.
-    perPlatform: {
-      win: { sources: ["src/ScreenshotCapture.cpp"], includes: ["ext/webview2"] },
-    },
   },
 ];
 
@@ -1718,8 +1368,8 @@ export function targetsFor(plat: Platform): Target[] {
   return targets.filter((t) => !t.platforms || t.platforms.includes(plat));
 }
 
-/** The default build: the app plus everything it depends on. */
-export const defaultTarget = "SumatraPDF";
+/** The default build: the engines the Tauri app links (sumatra-core), checked by core_smoke. */
+export const defaultTarget = "core_smoke";
 
 // Suffix a platform-specific source carries and the platforms it builds on.
 // A unit test of a platform file carries the same suffix before `_ut`

@@ -268,21 +268,41 @@ bool EngineMupdfSignDocument(EngineBase* engine, const PdfSignArgs& args, Str* e
     static_assert(kPdfSignShowTextName == PDF_SIGNATURE_SHOW_TEXT_NAME);
     static_assert(kPdfSignShowGraphicName == PDF_SIGNATURE_SHOW_GRAPHIC_NAME);
 
+    // Copy certPassword into a dedicated heap buffer that we wipe before freeing,
+    // instead of leaving plaintext passwords in the non-wiped temp arena.
+    char* pwCopy = nullptr;
+    size_t pwCopyLen = 0;
+    auto makePwCstr = [&]() -> const char* {
+        if (!args.certPassword.s || args.certPassword.len <= 0) {
+            return "";
+        }
+        pwCopyLen = (size_t)args.certPassword.len;
+        pwCopy = (char*)malloc(pwCopyLen + 1);
+        if (!pwCopy) {
+            return "";
+        }
+        memcpy(pwCopy, args.certPassword.s, pwCopyLen);
+        pwCopy[pwCopyLen] = 0;
+        return pwCopy;
+    };
+    fz_var(pwCopy);
+    fz_var(pwCopyLen);
+
     fz_try(ctx) {
 #if OS_WIN
         if (args.certThumbprint) {
             signer = pkcs7_windows_read_store(ctx, CStrTemp(args.certThumbprint));
         } else {
-            signer = pkcs7_windows_read_pfx(ctx, CStrTemp(args.certPath), CStrTemp(args.certPassword));
+            signer = pkcs7_windows_read_pfx(ctx, CStrTemp(args.certPath), makePwCstr());
         }
 #else
         if (args.certThumbprint) {
             fz_throw(ctx, FZ_ERROR_ARGUMENT, "the system certificate store is unavailable");
         }
 #if OS_DARWIN
-        signer = pkcs7_mac_read_pfx(ctx, CStrTemp(args.certPath), CStrTemp(args.certPassword));
+        signer = pkcs7_mac_read_pfx(ctx, CStrTemp(args.certPath), makePwCstr());
 #else
-        signer = pkcs7_openssl_read_pfx(ctx, CStrTemp(args.certPath), CStrTemp(args.certPassword));
+        signer = pkcs7_openssl_read_pfx(ctx, CStrTemp(args.certPath), makePwCstr());
 #endif
 #endif
         if (args.fieldName) {
@@ -294,7 +314,7 @@ bool EngineMupdfSignDocument(EngineBase* engine, const PdfSignArgs& args, Str* e
             page = pdf_load_page(ctx, epdf->pdfdoc, pageNo - 1);
             // the name only has to be unique; mupdf doesn't check, so make it
             // unlikely to collide with fields the document already has
-            TempStr name = fmt("SumatraSignature%d", pdf_count_signatures(ctx, epdf->pdfdoc) + 1);
+            TempStr name = fmt("SugotraSignature%d", pdf_count_signatures(ctx, epdf->pdfdoc) + 1);
             widget = pdf_create_signature_widget(ctx, page, CStrTemp(name));
             if (!args.rect.IsEmpty()) {
                 pdf_set_annot_rect(ctx, widget, ToFzRect(args.rect));
@@ -352,6 +372,14 @@ bool EngineMupdfSignDocument(EngineBase* engine, const PdfSignArgs& args, Str* e
         ok = true;
     }
     fz_always(ctx) {
+        if (pwCopy) {
+            volatile char* vp = pwCopy;
+            for (size_t i = 0; i < pwCopyLen; i++) {
+                vp[i] = 0;
+            }
+            free(pwCopy);
+            pwCopy = nullptr;
+        }
         fz_drop_image(ctx, graphic);
         fz_drop_buffer(ctx, imgBuf);
         pdf_drop_annot(ctx, widget);

@@ -655,7 +655,11 @@ static pdf_pkcs7_signer* pkcs7_windows_read_pfx_imp(fz_context* ctx, const char*
 
         pwW = utf8_to_wide(ctx, pw ? pw : "");
 
-        hStore = PFXImportCertStore(&blob, pwW, CRYPT_USER_KEYSET | CRYPT_EXPORTABLE);
+#ifndef PKCS12_NO_PERSIST_KEY
+#define PKCS12_NO_PERSIST_KEY 0x00008000
+#endif
+        /* Do not persist decrypted private keys to the user's disk keyset or mark them exportable. */
+        hStore = PFXImportCertStore(&blob, pwW, PKCS12_NO_PERSIST_KEY);
         if (!hStore) {
             fz_throw(ctx, FZ_ERROR_GENERIC, "PFXImportCertStore failed (gle=%lu)", GetLastError());
         }
@@ -672,7 +676,10 @@ static pdf_pkcs7_signer* pkcs7_windows_read_pfx_imp(fz_context* ctx, const char*
         cert = NULL;
     }
     fz_always(ctx) {
-        fz_free(ctx, pwW);
+        if (pwW) {
+            SecureZeroMemory(pwW, wcslen(pwW) * sizeof(wchar_t));
+            fz_free(ctx, pwW);
+        }
         fz_drop_buffer(ctx, owned);
     }
     fz_catch(ctx) {

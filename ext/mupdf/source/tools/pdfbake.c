@@ -90,7 +90,7 @@ int pdfbake_main(int argc, char **argv)
 	if (!ctx)
 	{
 		fprintf(stderr, "error: Cannot initialize MuPDF context.\n");
-		exit(1);
+		return EXIT_FAILURE;
 	}
 
 	fz_var(doc);

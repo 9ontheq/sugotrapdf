@@ -22,6 +22,8 @@
 struct EBookUI;
 struct FileEBookUI;
 
+// the Explorer DLLs (PdfPreview, PdfFilter) define their own
+#if !defined(SP_EXPLORER_DLL)
 EBookUI* GetEBookUI() {
     return nullptr;
 }
@@ -29,6 +31,7 @@ EBookUI* GetEBookUI() {
 FileEBookUI* GetFileEBookUI(Str) {
     return nullptr;
 }
+#endif
 
 TempStr GetSumatraDataDirTemp() {
     return {};

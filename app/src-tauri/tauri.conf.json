@@ -1,0 +1,141 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SugotraPDF",
+  "version": "0.1.0",
+  "identifier": "io.github.sugotrapdf",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SugotraPDF",
+        "width": 1200,
+        "height": 820,
+        "minWidth": 560,
+        "minHeight": 320,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost sp: http://sp.localhost https://translate.googleapis.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "SugotraPDF",
+    "shortDescription": "PDF and eBook viewer",
+    "fileAssociations": [
+      {
+        "ext": [
+          "pdf"
+        ],
+        "name": "PDF",
+        "description": "PDF Document",
+        "role": "Viewer",
+        "mimeType": "application/pdf"
+      },
+      {
+        "ext": [
+          "epub"
+        ],
+        "name": "EPUB",
+        "description": "EPUB eBook",
+        "role": "Viewer",
+        "mimeType": "application/epub+zip"
+      },
+      {
+        "ext": [
+          "mobi",
+          "azw",
+          "azw3"
+        ],
+        "name": "MOBI",
+        "description": "Kindle eBook",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "fb2",
+          "fb2z",
+          "fbz"
+        ],
+        "name": "FB2",
+        "description": "FictionBook eBook",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "xps",
+          "oxps"
+        ],
+        "name": "XPS",
+        "description": "XPS Document",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "djvu",
+          "djv"
+        ],
+        "name": "DjVu",
+        "description": "DjVu Document",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "cbz",
+          "cbr",
+          "cb7",
+          "cbt"
+        ],
+        "name": "Comic",
+        "description": "Comic Book Archive",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "chm"
+        ],
+        "name": "CHM",
+        "description": "Compiled HTML Help",
+        "role": "Viewer"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Japanese",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg5QkZDQzY1ODY2QTg1MkIKUldRcmhXcUdaY3kvaVVqTmVJemg3QXkyL0ZtWFFkSndyY3RIZnU4M3VKVFlmZ2ZzOHJmSFNDaVIK",
+      "endpoints": [
+        "https://github.com/9ontheq/sugotrapdf/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

@@ -1,0 +1,130 @@
+/* Design tokens (colors, type, spacing). Copied from the design system's tokens.css; update both together. */
+/* SugotraPDF — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bg-chrome: #f3f4f6; /* タイトルバー・サイドバーの地。Win11ではMicaを当て、この色はMicaが使えない環境のフォールバック。 */
+  --bg-canvas: #d8dbe0; /* ページの背後。紙との明度差で、ページの輪郭を影に頼らず見せる。 */
+  --bg-raised: #ffffff; /* ツールバー、アクティブなタブ、メニュー、コマンドパレット。 */
+  --bg-sunken: #e9ebee; /* 入力欄、セグメントコントロールの溝。 */
+  --bg-hover: #1b1e2410; /* ホバー。どの地にも重ねられる半透明。 */
+  --bg-pressed: #1b1e241f; /* 押下中と、トグルがONのツールボタン。 */
+  --ink: #1b1e24; /* 文字とアイコン。プライマリボタンの塗りとフォーカスリングもこの色。 */
+  --ink-muted: #585e68; /* ページ総数、ファイルの場所、ショートカット表記。bg-canvasの上でも4.5:1を保つ。 */
+  --ink-subtle: #8b9099; /* 使えないボタンだけに使う。文字情報には使わない。 */
+  --on-ink: #ffffff; /* ink塗り（プライマリボタン）の上の文字。 */
+  --line: #d5d8dd; /* 1pxの区切り線。 */
+  --line-strong: #767b84; /* 入力欄とチェックボックスの枠。地に対して3:1。 */
+  --marker: #ffd43b; /* アクセント。蛍光マーカーの黄色。今いる場所（目次の現在の章、現在のサムネイル）と選択範囲の塗りにだけ使う。文字色にはしない。上に乗る文字はmarker-ink。 */
+  --marker-ink: #1b1e24; /* marker塗りの上の文字。ダークテーマでも暗い色のまま。 */
+  --focus: var(--ink); /* キーボードフォーカスのリング。2px、地から2px離す。 */
+  --paper: #ffffff; /* 通常の紙色。ダークテーマでも白。 */
+  --paper-sepia: #f4ecd8; /* 読書モード「セピア」の紙色。 */
+  --paper-night: #1c1c1c; /* 読書モード「ナイト」の紙色。ページを反転して減光する。 */
+  --hl-yellow: #ffd43b; /* 注釈ハイライトの既定色。markerと同じ黄色で、紙に乗算で重ねる。 */
+  --hl-green: #9be39b; /* 注釈ハイライト。 */
+  --hl-blue: #9ccff5; /* 注釈ハイライト。検索で全件を示すときにも使う。 */
+  --hl-pink: #f5a9c8; /* 注釈ハイライト。 */
+  --status-danger: #b3261e; /* ファイルを開けなかったときの通知。 */
+  --status-success: #1d7340; /* 保存したときの一時通知。 */
+  --shadow-page: 0 1px 2px #0000001a, 0 4px 12px #00000014; /* キャンバス上のページ。紙が浮いて見える程度に留める。 */
+  --shadow-popover: 0 2px 6px #00000014, 0 8px 24px #0000001f; /* メニュー、ポップオーバー、コマンドパレット。 */
+}
+[data-theme="dark"] {
+  --bg-chrome: #202226;
+  --bg-canvas: #141518;
+  --bg-raised: #2b2d32;
+  --bg-sunken: #1a1b1e;
+  --bg-hover: #ffffff12;
+  --bg-pressed: #ffffff21;
+  --ink: #eceef1;
+  --ink-muted: #a3a8b0;
+  --ink-subtle: #6f747c;
+  --on-ink: #1b1e24;
+  --line: #36383d;
+  --line-strong: #7f848c;
+  --marker: #e8c33a;
+  --marker-ink: #1b1e24;
+  --focus: var(--ink);
+  --status-danger: #f2827a;
+  --status-success: #5cc98b;
+  --shadow-page: 0 1px 2px #00000066, 0 4px 16px #00000059;
+  --shadow-popover: 0 2px 6px #00000066, 0 12px 32px #00000080;
+}
+:root {
+  --space-1: 4px; /* アイコンとラベルの間、カード内の最小間隔。 */
+  --space-2: 8px; /* ツールボタン同士の間、リスト行の縦パディング。 */
+  --space-3: 12px; /* ツールバーの左右パディング、ボタンの横パディング。 */
+  --space-4: 16px; /* サイドバー・ポップオーバーの内側余白。 */
+  --space-5: 20px; /* 連続スクロール時のページ間隔。 */
+  --space-6: 24px; /* ダイアログの内側余白、キャンバス上端とページの間。 */
+  --space-8: 32px; /* 設定画面のセクション間。 */
+  --space-12: 48px; /* スタート画面の外側余白。 */
+  --radius-sm: 4px; /* ツールボタン、入力欄、サムネイル、タブ。Win11のコントロールに合わせる。 */
+  --radius-md: 8px; /* メニュー、ポップオーバー、トースト、ウィンドウ角。 */
+  --radius-lg: 12px; /* コマンドパレット、モーダルダイアログ。 */
+  --radius-full: 9999px; /* ズーム率チップ、トグルスイッチ、バッジ。 */
+  --titlebar-h: 40px; /* タブを収めたカスタムタイトルバーの高さ。 */
+  --toolbar-h: 44px; /* ツールバーの高さ。フォーカスモードでは0になる。 */
+  --tab-h: 32px; /* タブの高さ。 */
+  --control-h: 32px; /* ツールボタン・入力欄の高さ（最小ヒット領域）。 */
+  --sidebar-w: 264px; /* サイドバー既定幅（ドラッグで200〜480px）。 */
+  --icon-sm: 16px; /* ツールバー・メニューのアイコン。 */
+  --icon-md: 20px; /* スタート画面・空状態のアイコン。 */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  --text-caption: 400 12px/16px var(--font-ui); /* ショートカット表記、ツールチップ。 */
+  --text-body: 400 14px/20px var(--font-ui); /* 既定。タブ名、メニュー、目次。 */
+  --text-body-strong: 600 14px/20px var(--font-ui); /* アクティブなタブ名、目次の現在の章。 */
+  --text-subtitle: 600 16px/22px var(--font-ui); /* ダイアログとパネルの見出し。 */
+  --text-title: 600 20px/28px var(--font-ui); /* 設定画面のセクション見出し。 */
+  --text-numeric: 400 12px/16px var(--font-ui); /* ページ番号とズーム率。UIと同じ書体のまま、font-variant-numeric: tabular-nums で桁幅を揃える。 */
+  --text-display: 600 28px/36px var(--font-display); /* 文書を開いていないときの画面の見出しだけ。 */
+}
+.caption {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.subtitle {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.numeric {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: 0;
+}

@@ -27,7 +27,6 @@ import {
 } from "./helper/ng-compile";
 import { defaultTarget, findTarget, targetsFor } from "./helper/ng-targets";
 import { runBuildInWsl } from "./helper/ng-wsl";
-import { makeMacBundle } from "./helper/ng-mac-bundle";
 import { maxRev, ngVersion } from "./helper/ng-version";
 import { genDocsForBuild } from "./gen-docs";
 import { packEmbedded } from "./helper/embedded";
@@ -41,6 +40,8 @@ Configuration (one required):
 Options:
   -linux            build for Linux; from Windows this reruns in WSL Ubuntu
   -mac              build for macOS (macOS host only)
+  -win              build for Windows; elsewhere cross-compiles with clang-cl
+                    and the xwin SDK (XWIN_DIR, LLVM_BIN, NASM)
   -wasm             build for the browser with emscripten (any host)
   -clang            Windows: clang-cl instead of cl.exe
   -asan             address sanitizer
@@ -91,6 +92,7 @@ function parseArgs(args: string[]): Options {
     } else if (a === "-wasm") plat = "wasm";
     else if (a === "-linux") plat = "linux";
     else if (a === "-mac") plat = "mac";
+    else if (a === "-win") plat = "win";
     else if (a === "-clang") flags.clang = true;
     else if (a === "-asan") flags.asan = true;
     else if (a === "-static") flags.staticRuntime = true;
@@ -241,7 +243,9 @@ async function main(): Promise<void> {
       ),
     );
   }
-  if (plat !== hostPlatform() && plat !== "wasm") {
+  // -win elsewhere: cross-compile with clang-cl, so it is a -clang build
+  if (plat === "win" && hostPlatform() !== "win") flags.clang = true;
+  if (plat !== hostPlatform() && plat !== "wasm" && plat !== "win") {
     fail(`-${plat} needs a ${plat} host (this is ${hostPlatform()})`);
   }
   const names = opts.all
@@ -283,9 +287,6 @@ async function main(): Promise<void> {
   let last = "";
   for (const t of targets) {
     last = await buildTarget(tc, t, flags, fail);
-    if (plat === "mac" && t.name === defaultTarget) {
-      console.log(`bundle ${relative(root, makeMacBundle(root, last, ngVersion(flags.rev).ver))}`);
-    }
   }
   console.log(`done in ${((performance.now() - started) / 1000).toFixed(1)} s`);
 

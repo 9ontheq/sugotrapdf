@@ -151,15 +151,30 @@ TempStr AnnotationsMarkdownTemp(const Vec<AnnotRow>& rows, Str docName) {
     return ToStrTemp(out);
 }
 
-// a CSV field: quoted when it has a comma, quote or line break (RFC 4180)
+// a CSV field: quoted when it has a comma, quote or line break (RFC 4180),
+// and neutralized against spreadsheet formula injection (leading = + - @ \t \r)
 static void AppendCsvField(str::Builder& out, Str s) {
-    bool quote = str::ContainsChar(s, ',') || str::ContainsChar(s, '"') || str::ContainsChar(s, '\n') ||
+    bool needsPrefix = false;
+    for (int i = 0; i < len(s); i++) {
+        char c = s.s[i];
+        if (c == ' ') {
+            continue;
+        }
+        if (c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r') {
+            needsPrefix = true;
+        }
+        break;
+    }
+    bool quote = needsPrefix || str::ContainsChar(s, ',') || str::ContainsChar(s, '"') || str::ContainsChar(s, '\n') ||
                  str::ContainsChar(s, '\r');
     if (!quote) {
         out.Append(s);
         return;
     }
     out.AppendChar('"');
+    if (needsPrefix) {
+        out.AppendChar('\'');
+    }
     out.Append(str::ReplaceTemp(s, StrL("\""), StrL("\"\"")));
     out.AppendChar('"');
 }

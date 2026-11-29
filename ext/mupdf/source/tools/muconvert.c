@@ -140,6 +140,24 @@ int muconvert_main(int argc, char **argv)
 
 	fz_optind = 1;
 
+	/* SugotraPDF: reset static options on re-entry to avoid UAF / stale flags */
+	password = "";
+	alphabits = 8;
+	layout_w = FZ_DEFAULT_LAYOUT_W;
+	layout_h = FZ_DEFAULT_LAYOUT_H;
+	layout_em = FZ_DEFAULT_LAYOUT_EM;
+	layout_user_css = NULL;
+	layout_user_css_data = NULL;
+	layout_publisher_css = 1;
+	output = NULL;
+	format = NULL;
+	options = "";
+	ctx = NULL;
+	doc = NULL;
+	out = NULL;
+	page_box = FZ_CROP_BOX;
+	count = 0;
+
 	while ((c = fz_getopt(argc, argv, "p:A:W:H:S:U:Xo:F:O:b:")) != -1)
 	{
 		switch (c)

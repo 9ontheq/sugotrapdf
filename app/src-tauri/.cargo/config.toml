@@ -1,0 +1,7 @@
+# ng-build compiles the engines with the static CRT (/MT); Rust has to match
+# or link.exe sees libcmt and msvcrt together
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
