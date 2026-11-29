@@ -17,6 +17,7 @@ mod print_modern;
 mod print_win;
 mod snip;
 mod store;
+mod sysmenu;
 mod sumatra_import;
 mod tex;
 mod translate;
@@ -1352,6 +1353,7 @@ fn main() {
             secret_has,
             secret_set,
             translate::translate,
+            sysmenu::system_menu,
             anthropic_ask,
             sumatra_settings,
             bm_list,

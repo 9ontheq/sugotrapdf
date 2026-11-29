@@ -81,6 +81,7 @@ import {
 import { closeMenu, menuOpen, showMenu, MenuEntry } from "./menu";
 import { toast } from "./toast";
 import { showTranslation } from "./translate";
+import { installContextMenus } from "./contextMenus";
 import {
   annotMenu,
   annotState,
@@ -3277,6 +3278,9 @@ if (newTabKey) $("new-tab").title = `${tr("新しいタブ")} (${newTabKey})`;
 $("new-tab").addEventListener("click", newTab);
 $("palette-icon").append(icon("search"));
 document.querySelector(".appicon")!.append(icon("document"));
+
+// right-click: the page's own menus, never the WebView's
+installContextMenus();
 
 // window controls, Win11 style
 $("wc-min").append(icon("subtract"));

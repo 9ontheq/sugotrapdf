@@ -718,6 +718,7 @@ const en: Record<string, string> = {
   "開いている {0} 個の文書を保存": "Save the {0} open documents",
   変更するとウィンドウを開き直す: "Reopens the window",
   "空欄なら {0}": "Blank: {0}",
+  切り取り: "Cut",
 };
 
 export default en;
