@@ -96,7 +96,8 @@ export async function inverseSearch(view: DocView, page: number, x: number, y: n
   if (!cmd) return "no-editor";
   try {
     await invoke("launch_editor", { cmd, file: at.f, line: at.l, col: at.c });
-  } catch {
+  } catch (e) {
+    if (String(e).includes("source-not-found")) return tr("ソースファイルが見つかりません：{0}", at.f);
     return tr("エディタを起動できませんでした（設定 → LaTeX）");
   }
   return null;

@@ -17,8 +17,8 @@ mod print_modern;
 mod print_win;
 mod snip;
 mod store;
-mod sysmenu;
 mod sumatra_import;
+mod sysmenu;
 mod tex;
 mod translate;
 
@@ -983,7 +983,11 @@ async fn sync(core: State<'_, Core>, id: u32, op: SyncOp) -> Result<String, Stri
 #[tauri::command]
 fn launch_editor(cmd: String, file: String, line: i32, col: i32) -> Result<(), String> {
     log::line(&format!("inverse search: {cmd} [{file}:{line}]"));
-    tex::launch(&cmd, &file, line, col)
+    let r = tex::launch(&cmd, &file, line, col);
+    if let Err(e) = &r {
+        log::line(&format!("inverse search failed: {e}"));
+    }
+    r
 }
 
 #[tauri::command]

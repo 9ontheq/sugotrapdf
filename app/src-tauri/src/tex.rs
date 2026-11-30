@@ -224,6 +224,17 @@ pub fn launch(template: &str, file: &str, line: i32, col: i32) -> Result<(), Str
         return Err("unsafe-command".into());
     }
     let mut cmd = std::process::Command::new(prog);
+    // VS Code and its forks: Code.exe started directly doesn't hand --goto
+    // to the window that's already open; their `code` command runs it as
+    // node with the CLI script instead, and so do we
+    if let Some(cli) = vscode_cli(prog) {
+        if !rest
+            .iter()
+            .any(|a| a.to_ascii_lowercase().ends_with("cli.js"))
+        {
+            cmd.arg(cli).env("ELECTRON_RUN_AS_NODE", "1");
+        }
+    }
     for a in rest {
         cmd.arg(fill(a, file, line, col));
     }
@@ -233,6 +244,37 @@ pub fn launch(template: &str, file: &str, line: i32, col: i32) -> Result<(), Str
         }
     }
     cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+// resources\app\out\cli.js next to Code.exe (or VSCodium.exe, Cursor.exe…),
+// also in the versioned subfolder newer installs use
+fn vscode_cli(prog: &str) -> Option<PathBuf> {
+    let exe = Path::new(prog);
+    let name = exe.file_name()?.to_string_lossy().to_ascii_lowercase();
+    const EXES: &[&str] = &[
+        "code.exe",
+        "code - insiders.exe",
+        "vscodium.exe",
+        "cursor.exe",
+        "windsurf.exe",
+    ];
+    if !EXES.contains(&name.as_str()) {
+        return None;
+    }
+    let dir = exe.parent()?;
+    let rel = Path::new("resources")
+        .join("app")
+        .join("out")
+        .join("cli.js");
+    let direct = dir.join(&rel);
+    if direct.is_file() {
+        return Some(direct);
+    }
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .map(|e| e.path().join(&rel))
+        .find(|p| p.is_file())
 }
 
 // ---- editors on this machine ----
@@ -513,5 +555,30 @@ mod tests {
             (f.src.as_str(), f.line, f.pdf.as_deref()),
             ("/tmp/x.tex", 12, Some("/tmp/x.pdf"))
         );
+    }
+}
+
+#[cfg(test)]
+mod vscode_tests {
+    use super::vscode_cli;
+    use std::fs;
+
+    #[test]
+    fn finds_vscode_cli_script() {
+        let root = std::env::temp_dir().join(format!("sp-vscode-{}", std::process::id()));
+        let rel = ["resources", "app", "out", "cli.js"].iter().collect::<std::path::PathBuf>();
+        // classic layout: next to Code.exe
+        let a = root.join("a");
+        fs::create_dir_all(a.join(&rel).parent().unwrap()).unwrap();
+        fs::write(a.join(&rel), "").unwrap();
+        assert_eq!(vscode_cli(a.join("Code.exe").to_str().unwrap()), Some(a.join(&rel)));
+        // versioned subfolder
+        let b = root.join("b");
+        fs::create_dir_all(b.join("1a2b3c").join(&rel).parent().unwrap()).unwrap();
+        fs::write(b.join("1a2b3c").join(&rel), "").unwrap();
+        assert_eq!(vscode_cli(b.join("Code.exe").to_str().unwrap()), Some(b.join("1a2b3c").join(&rel)));
+        // other editors are left alone
+        assert_eq!(vscode_cli(a.join("texstudio.exe").to_str().unwrap()), None);
+        let _ = fs::remove_dir_all(&root);
     }
 }

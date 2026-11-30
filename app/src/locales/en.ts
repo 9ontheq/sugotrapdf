@@ -724,6 +724,7 @@ const en: Record<string, string> = {
   更新して再起動: "Update and restart",
   "ダウンロード中…": "Downloading…",
   "再起動しています…": "Restarting…",
+  "ソースファイルが見つかりません：{0}": "Source file not found: {0}",
 };
 
 export default en;

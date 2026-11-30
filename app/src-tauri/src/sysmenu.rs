@@ -8,9 +8,9 @@ pub fn system_menu(window: tauri::WebviewWindow) -> Result<(), String> {
     {
         use windows_sys::Win32::Foundation::{HWND, POINT};
         use windows_sys::Win32::UI::WindowsAndMessaging::{
-            EnableMenuItem, GetCursorPos, GetSystemMenu, IsZoomed, PostMessageW, SetMenuDefaultItem,
-            TrackPopupMenu, MF_ENABLED, MF_GRAYED, SC_CLOSE, SC_MAXIMIZE, SC_MOVE, SC_RESTORE, SC_SIZE,
-            TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_SYSCOMMAND,
+            EnableMenuItem, GetCursorPos, GetSystemMenu, IsZoomed, PostMessageW,
+            SetMenuDefaultItem, TrackPopupMenu, MF_ENABLED, MF_GRAYED, SC_CLOSE, SC_MAXIMIZE,
+            SC_MOVE, SC_RESTORE, SC_SIZE, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_SYSCOMMAND,
         };
         let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as HWND;
         unsafe {
@@ -28,7 +28,15 @@ pub fn system_menu(window: tauri::WebviewWindow) -> Result<(), String> {
             SetMenuDefaultItem(menu, SC_CLOSE, 0);
             let mut pt = POINT { x: 0, y: 0 };
             GetCursorPos(&mut pt);
-            let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, hwnd, std::ptr::null());
+            let cmd = TrackPopupMenu(
+                menu,
+                TPM_RETURNCMD | TPM_RIGHTBUTTON,
+                pt.x,
+                pt.y,
+                0,
+                hwnd,
+                std::ptr::null(),
+            );
             if cmd != 0 {
                 PostMessageW(hwnd, WM_SYSCOMMAND, cmd as usize, 0);
             }
