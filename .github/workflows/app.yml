@@ -123,4 +123,15 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "SugotraPDF ${GITHUB_REF_NAME#v}" \
-            --generate-notes
+            --generate-notes \
+            --latest=false
+
+      # "Latest" (what the app's updater reads) goes to the highest version,
+      # not to whichever release finished last when two tags build at once
+      - name: Mark the highest version as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          top=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft,isPrerelease \
+            --jq '.[] | select(.isDraft | not) | select(.isPrerelease | not) | .tagName' | sort -V | tail -1)
+          gh release edit "$top" --repo "$GITHUB_REPOSITORY" --latest
