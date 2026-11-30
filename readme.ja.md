@@ -2,12 +2,12 @@
 
 # SugotraPDF
 
-**速くて静かな、Windows 向けの文書リーダー**
+**速くて静かな、Windows・Linux 向けの文書リーダー**
 
 PDF · EPUB · MOBI · FB2 · XPS · DjVu · CBZ/CBR · CHM · 画像
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](COPYING)
-![Platform: Windows 10 | 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4.svg)
+![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078d4.svg)
 [![Release](https://img.shields.io/github/v/release/9ontheq/sugotrapdf?include_prereleases)](https://github.com/9ontheq/sugotrapdf/releases)
 
 [English](readme.md) | 日本語
@@ -92,6 +92,12 @@ Rust（[Tauri 2](https://tauri.app/)）と TypeScript で新しく作ってい�
 - Microsoft Edge WebView2 を使用。無ければインストーラーが取得
 - 更新の確認は 1 日 1 回（設定 →「このアプリについて」で停止可）
 
+### Linux
+
+同じく [Releases](https://github.com/9ontheq/sugotrapdf/releases) に x64 版があります：
+`.deb`（Debian、Ubuntu）、`.rpm`（Fedora、openSUSE）、`.AppImage`（どのディストリビューションでも可。自動更新あり）。
+Windows 専用の機能（印刷画面、エクスプローラー連携、画面の切り取り、証明書ストア）は使えません。
+
 ## キーボードショートカット
 
 SumatraPDF のショートカットはそのまま使えます。主なもの：
@@ -167,7 +173,7 @@ npx tauri build
 
 ### Linux
 
-Linux 版は開発用です。Windows 専用の機能は使えません。
+Linux 版では Windows 専用の機能は使えません。
 
 ```sh
 bun cmd/ng-build.ts -linux -rel core_smoke

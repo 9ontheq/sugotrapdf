@@ -2,12 +2,12 @@
 
 # SugotraPDF
 
-**A fast, quiet document reader for Windows.**
+**A fast, quiet document reader for Windows and Linux.**
 
 PDF · EPUB · MOBI · FB2 · XPS · DjVu · CBZ/CBR · CHM · images
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](COPYING)
-![Platform: Windows 10 | 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4.svg)
+![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078d4.svg)
 [![Release](https://img.shields.io/github/v/release/9ontheq/sugotrapdf?include_prereleases)](https://github.com/9ontheq/sugotrapdf/releases)
 
 English | [日本語](readme.ja.md)
@@ -95,6 +95,13 @@ Download `SugotraPDF_<version>_x64-setup.exe` from
 - Uses Microsoft Edge WebView2; the installer fetches it if it is missing
 - Checks for updates once a day (Settings → About to turn off)
 
+### Linux
+
+Also on [Releases](https://github.com/9ontheq/sugotrapdf/releases), for x64:
+`.deb` (Debian, Ubuntu), `.rpm` (Fedora, openSUSE) and `.AppImage` (any
+distribution; updates itself). Windows-only features (print dialog, Explorer
+integration, screen snip, certificate store) are not available.
+
 ## Keyboard shortcuts
 
 SumatraPDF's shortcuts work as before. A few to start with:
@@ -171,7 +178,7 @@ npx tauri build
 
 ### Linux
 
-Linux builds are for development. Windows-only features are unavailable.
+Windows-only features are unavailable in Linux builds.
 
 ```sh
 bun cmd/ng-build.ts -linux -rel core_smoke
