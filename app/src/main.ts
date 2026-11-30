@@ -1990,7 +1990,9 @@ function updateChrome() {
 
   const badge = $("sig-badge");
   const sum = v ? sigSummary(sigsOf.get(v) ?? []) : null;
+  const badgeWas = badge.hidden;
   badge.hidden = !sum;
+  if (badgeWas !== badge.hidden) requestAnimationFrame(() => fitToolbar());
   if (sum) {
     badge.textContent = sum.text;
     badge.dataset.level = sum.level;
@@ -3195,6 +3197,24 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#toolbar [data-cmd
   b.addEventListener("click", () => runCommand(c.id));
 }
 $("zoom-label").addEventListener("click", () => showPalette(tr("ズーム")));
+// a narrow window: whole groups of toolbar buttons move into the "…" menu,
+// least used first (index.html data-drop), instead of the bar being cut off
+function fitToolbar() {
+  const bar = $("toolbar");
+  const groups = [...bar.querySelectorAll<HTMLElement>(".tb-group")].sort(
+    (a, b) => Number(a.dataset.drop) - Number(b.dataset.drop),
+  );
+  for (const g of groups) g.hidden = false;
+  for (let i = 0; bar.scrollWidth > bar.clientWidth && i < groups.length;) {
+    // groups with the same number go together
+    const n = groups[i].dataset.drop;
+    while (i < groups.length && groups[i].dataset.drop === n) groups[i++].hidden = true;
+  }
+}
+new ResizeObserver(() => fitToolbar()).observe($("toolbar"));
+// the find field widens and narrows with a transition
+$("search").addEventListener("transitionend", () => fitToolbar());
+
 $("more").append(icon("more"));
 $("more").addEventListener("click", (e) => {
   const v = activeView();
@@ -3216,7 +3236,21 @@ $("more").addEventListener("click", (e) => {
     return !!c && isEnabled(c);
   };
   const cmdKey = (id: string) => displayKey(getCommand(id)) || undefined;
+  // toolbar buttons a narrow window pushed out, first
+  const dropped: MenuEntry[] = [...document.querySelectorAll<HTMLElement>("#toolbar .tb-group[hidden] [data-cmd]")]
+    .map((b) => getCommand(b.dataset.cmd!))
+    // print has its own row further down
+    .filter((c) => !!c && c.id !== "file.print")
+    .map((c) => ({
+      label: c!.title,
+      icon: c!.icon,
+      note: cmdKey(c!.id),
+      disabled: !isEnabled(c!),
+      checked: TOGGLES[c!.id]?.() || undefined,
+      run: () => runCommand(c!.id),
+    }));
   showMenu(e.currentTarget as HTMLElement, [
+    ...(dropped.length ? [...dropped, "separator" as const] : []),
     ...(v
       ? [
           choice(

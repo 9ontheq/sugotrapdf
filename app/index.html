@@ -22,28 +22,38 @@
 
       <!-- toolbar: icon buttons, groups split by gaps (44px, bg-raised) -->
       <div id="toolbar" role="toolbar">
+        <!-- data-drop: groups that leave for the "…" menu when the window is
+             too narrow, lowest number first -->
         <button class="tb" data-cmd="view.sidebar"></button>
-        <span class="gap"></span>
-        <button class="tb" data-cmd="nav.back"></button>
-        <button class="tb" data-cmd="nav.forward"></button>
+        <span class="tb-group" data-drop="3">
+          <span class="gap"></span>
+          <button class="tb" data-cmd="nav.back"></button>
+          <button class="tb" data-cmd="nav.forward"></button>
+        </span>
         <span class="gap"></span>
         <div class="pg">
           <input id="page-input" class="field numeric" type="text" inputmode="numeric" aria-label="現在のページ番号" />
           <span id="page-total" class="numeric"></span>
         </div>
         <span class="gap"></span>
-        <button class="tb" data-cmd="zoom.out"></button>
+        <span class="tb-group" data-drop="5"><button class="tb" data-cmd="zoom.out"></button></span>
         <button id="zoom-label" class="zoom numeric" title="ズーム率を指定"></button>
-        <button class="tb" data-cmd="zoom.in"></button>
-        <span class="gap"></span>
-        <button class="tb" data-cmd="zoom.fitWidth"></button>
-        <button class="tb" data-cmd="zoom.fitPage"></button>
-        <span class="gap"></span>
-        <button class="tb" data-cmd="view.rotateLeft"></button>
-        <button class="tb" data-cmd="view.rotateRight"></button>
-        <span class="gap"></span>
-        <button class="tb" data-cmd="annot.bar"></button>
-        <button class="tb" data-cmd="file.print"></button>
+        <span class="tb-group" data-drop="5"><button class="tb" data-cmd="zoom.in"></button></span>
+        <span class="tb-group" data-drop="2">
+          <span class="gap"></span>
+          <button class="tb" data-cmd="zoom.fitWidth"></button>
+          <button class="tb" data-cmd="zoom.fitPage"></button>
+        </span>
+        <span class="tb-group" data-drop="1">
+          <span class="gap"></span>
+          <button class="tb" data-cmd="view.rotateLeft"></button>
+          <button class="tb" data-cmd="view.rotateRight"></button>
+        </span>
+        <span class="tb-group" data-drop="4">
+          <span class="gap"></span>
+          <button class="tb" data-cmd="annot.bar"></button>
+          <button class="tb" data-cmd="file.print"></button>
+        </span>
         <button id="sig-badge" class="sig-badge" hidden></button>
         <span class="grow"></span>
         <label id="search" class="field search">
