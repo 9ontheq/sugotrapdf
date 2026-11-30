@@ -8,7 +8,7 @@ PDF · EPUB · MOBI · FB2 · XPS · DjVu · CBZ/CBR · CHM · 画像
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](COPYING)
 ![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078d4.svg)
-[![Release](https://img.shields.io/github/v/release/9ontheq/sugotrapdf?include_prereleases)](https://github.com/9ontheq/sugotrapdf/releases)
+[![Release](https://img.shields.io/github/v/release/Unitze/sugotrapdf?include_prereleases)](https://github.com/Unitze/sugotrapdf/releases)
 
 [English](readme.md) | 日本語
 
@@ -84,7 +84,7 @@ Rust（[Tauri 2](https://tauri.app/)）と TypeScript で新しく作ってい�
 
 ## インストール
 
-[Releases](https://github.com/9ontheq/sugotrapdf/releases) から
+[Releases](https://github.com/Unitze/sugotrapdf/releases) から
 `SugotraPDF_<version>_x64-setup.exe` をダウンロードして実行してください。
 
 - Windows 10／11（x64）
@@ -94,7 +94,7 @@ Rust（[Tauri 2](https://tauri.app/)）と TypeScript で新しく作ってい�
 
 ### Linux
 
-同じく [Releases](https://github.com/9ontheq/sugotrapdf/releases) に x64 版があります：
+同じく [Releases](https://github.com/Unitze/sugotrapdf/releases) に x64 版があります：
 `.deb`（Debian、Ubuntu）、`.rpm`（Fedora、openSUSE）、`.AppImage`（どのディストリビューションでも可。自動更新あり）。
 Windows 専用の機能（印刷画面、エクスプローラー連携、画面の切り取り、証明書ストア）は使えません。
 
@@ -210,7 +210,7 @@ UI は Rust にページやテキストを要求し、Rust は専用スレッド
 ## コントリビュート
 
 不具合の報告やプルリクエストは
-[GitHub](https://github.com/9ontheq/sugotrapdf/issues) へどうぞ。
+[GitHub](https://github.com/Unitze/sugotrapdf/issues) へどうぞ。
 
 - TypeScript は Prettier、`src/` の C++ は clang-format で整形してください。
 - UI の文字列は日本語で `tr()` に書き、英語は `app/src/locales/en.ts` に追加します。

@@ -8,7 +8,7 @@ reproduce in the latest release, it has already been fixed.
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through
-[GitHub security advisories](https://github.com/9ontheq/sugotrapdf/security/advisories/new),
+[GitHub security advisories](https://github.com/Unitze/sugotrapdf/security/advisories/new),
 not in public issues.
 
 Include the SugotraPDF version, your Windows version, and a sample file or

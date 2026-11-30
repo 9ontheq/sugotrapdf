@@ -8,7 +8,7 @@ PDF · EPUB · MOBI · FB2 · XPS · DjVu · CBZ/CBR · CHM · images
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](COPYING)
 ![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078d4.svg)
-[![Release](https://img.shields.io/github/v/release/9ontheq/sugotrapdf?include_prereleases)](https://github.com/9ontheq/sugotrapdf/releases)
+[![Release](https://img.shields.io/github/v/release/Unitze/sugotrapdf?include_prereleases)](https://github.com/Unitze/sugotrapdf/releases)
 
 English | [日本語](readme.ja.md)
 
@@ -88,7 +88,7 @@ and every command is in one palette (`Ctrl+K`).
 ## Install
 
 Download `SugotraPDF_<version>_x64-setup.exe` from
-[Releases](https://github.com/9ontheq/sugotrapdf/releases) and run it.
+[Releases](https://github.com/Unitze/sugotrapdf/releases) and run it.
 
 - Windows 10 or 11, x64
 - Installs for the current user; no administrator rights needed
@@ -97,7 +97,7 @@ Download `SugotraPDF_<version>_x64-setup.exe` from
 
 ### Linux
 
-Also on [Releases](https://github.com/9ontheq/sugotrapdf/releases), for x64:
+Also on [Releases](https://github.com/Unitze/sugotrapdf/releases), for x64:
 `.deb` (Debian, Ubuntu), `.rpm` (Fedora, openSUSE) and `.AppImage` (any
 distribution; updates itself). Windows-only features (print dialog, Explorer
 integration, screen snip, certificate store) are not available.
@@ -215,7 +215,7 @@ custom protocol.
 ## Contributing
 
 Bug reports and pull requests are welcome on
-[GitHub](https://github.com/9ontheq/sugotrapdf/issues).
+[GitHub](https://github.com/Unitze/sugotrapdf/issues).
 
 - Format TypeScript with Prettier and C++ in `src/` with clang-format.
 - UI strings are written in Japanese inside `tr()`; English is in

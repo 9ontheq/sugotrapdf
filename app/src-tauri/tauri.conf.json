@@ -135,7 +135,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg5QkZDQzY1ODY2QTg1MkIKUldRcmhXcUdaY3kvaVVqTmVJemg3QXkyL0ZtWFFkSndyY3RIZnU4M3VKVFlmZ2ZzOHJmSFNDaVIK",
       "endpoints": [
-        "https://github.com/9ontheq/sugotrapdf/releases/latest/download/latest.json"
+        "https://github.com/Unitze/sugotrapdf/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "quiet"

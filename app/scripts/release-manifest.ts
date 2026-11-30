@@ -1,6 +1,6 @@
 // bun scripts/release-manifest.ts [dir] [notes]
 // Writes latest.json into dir: what the app's updater reads from
-// https://github.com/9ontheq/sugotrapdf/releases/latest/download/latest.json
+// https://github.com/Unitze/sugotrapdf/releases/latest/download/latest.json
 // It lists each platform whose update package and signature are in dir:
 //   Windows: SugotraPDF_<v>_x64-setup.exe + .sig
 //   Linux:   SugotraPDF_<v>_amd64.AppImage + .sig
@@ -13,7 +13,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
-const REPO = "9ontheq/sugotrapdf";
+const REPO = "Unitze/sugotrapdf";
 const conf = JSON.parse(readFileSync(join(import.meta.dir, "../src-tauri/tauri.conf.json"), "utf8"));
 const version: string = conf.version;
 

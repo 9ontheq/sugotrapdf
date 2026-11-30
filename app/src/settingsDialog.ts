@@ -609,7 +609,7 @@ export function openSettings(hooks: DialogHooks, start: Section = "view") {
       links.className = "about-links";
       links.append(
         button("License", "small", () => openUrl("https://www.gnu.org/licenses/gpl-3.0.html").catch(() => {})),
-        button("Source code", "small", () => openUrl("https://github.com/9ontheq/sugotrapdf").catch(() => {})),
+        button("Source code", "small", () => openUrl("https://github.com/Unitze/sugotrapdf").catch(() => {})),
       );
       lic.append(notice, links);
       const policyEl = hooks.policyMessage
